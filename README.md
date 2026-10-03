@@ -13,6 +13,11 @@ then you type:
 
 and paste the contents of the start.sh file from this repository
 remember to change the keys for Z-WAVE JS Server (I've put them at the very top for ease of use)
+and the IDs of your USB dongles (ZWAVE_DONGLE_ID / ZIGBEE_DONGLE_ID / DECONZ_DONGLE_ID) - every dongle has a different one,
+check yours with: ls -l /dev/serial/by-id/
+Choose the Zigbee stack with ZIGBEE_STACK: "z2m" (Zigbee2MQTT 2.x + Mosquitto, port 8080 / MQTT 1883) or "deconz" (ConBee II).
+Zigbee2MQTT 2.x does not auto-detect the adapter any more, so set ZIGBEE_ADAPTER (zstack for Sonoff Dongle-P, ember for Dongle-E).
+To add Zigbee2MQTT to an already running installation use ./z2m.sh (same variables at the top).
 
 you save the file
 
@@ -82,6 +87,11 @@ następnie wpisujesz:
 
 i wklejasz zawartość pliku start.sh z tego repozytorium
 pamiętaj o zmianie kluczy dla Z-WAVE JS Server (dla ułatwienia umieściłem je na samej górze)
+oraz ID swoich kluczy USB (ZWAVE_DONGLE_ID / ZIGBEE_DONGLE_ID / DECONZ_DONGLE_ID) - każdy klucz ma inny,
+swoje sprawdzisz poleceniem: ls -l /dev/serial/by-id/
+Stos Zigbee wybierasz zmienną ZIGBEE_STACK: "z2m" (Zigbee2MQTT 2.x + Mosquitto, port 8080 / MQTT 1883) albo "deconz" (ConBee II).
+Zigbee2MQTT 2.x nie wykrywa już adaptera sam, dlatego ustaw ZIGBEE_ADAPTER (zstack dla Sonoff Dongle-P, ember dla Dongle-E).
+Żeby dołożyć Zigbee2MQTT do już działającej instalacji użyj ./z2m.sh (te same zmienne na górze pliku).
 
 zapisujesz plik
 
