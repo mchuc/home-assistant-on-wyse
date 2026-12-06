@@ -132,6 +132,9 @@ Pełny opis – komentarze w [.env.example](.env.example).
 
 ## Node-RED: logowanie i HTTPS z własnym CA
 
+Pełny poradnik (także Node-RED na innym serwerze przez `docker run` / `docker compose`): [docs/node-red-https.md](docs/node-red-https.md).
+Gotowy przykład do skopiowania: [../node-red-https/](../node-red-https/).
+
 `nodered.sh` generuje `/var/docker/node-red/data/settings.js` (nadpisywany przy każdym uruchomieniu – własne ustawienia
 wpisz do `settings.local.js` obok; poprzedni, niezarządzany `settings.js` zostaje odłożony jako `settings.js.orig-DATA`).
 

@@ -1,0 +1,15 @@
+# Przed pierwszym startem (i po zmianie certyfikatu/hasła):  ./prepare.sh
+# Start:  docker compose up -d      Logi:  docker compose logs -f
+# Zmienne z .env (w tym katalogu) wczytuje docker compose automatycznie.
+services:
+  nodered:
+    image: ${NR_IMAGE:-nodered/node-red:latest}
+    container_name: ${NR_CONTAINER:-nodered}
+    restart: unless-stopped
+    ports:
+      - "${NR_PORT:-1880}:1880"
+    # zamiast "ports": network_mode: host  (wtedy Node-RED widzi np. localhost:1883 hosta; port zawsze 1880)
+    environment:
+      - TZ=${TZ:-Europe/Warsaw}
+    volumes:
+      - ${NR_DATA:-./data}:/data

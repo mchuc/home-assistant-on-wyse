@@ -20,7 +20,7 @@ if grep -q $'\r' "$ENV_FILE"; then
 fi
 set -a
 # shellcheck disable=SC1090
-. <(tr -d '\r' < "$ENV_FILE")
+eval "$(tr -d '\r' < "$ENV_FILE")"
 set +a
 
 : "${TZ:=Europe/Warsaw}"
