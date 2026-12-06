@@ -9,6 +9,10 @@
 ZIGBEE_DONGLE_ID="usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_XXXXXXXXXXXXXXXXXX-if00-port0"
 # zstack = Sonoff Dongle-P (CC2652P) ; ember = Sonoff Dongle-E ; deconz = ConBee ; zigate ; zboss
 ZIGBEE_ADAPTER="zstack"
+# Koordynator Zigbee po sieci (LAN/PoE, np. SMLIGHT SLZB-06 / SLZB-06Mg24):
+#   puste "" = klucz USB wg ZIGBEE_DONGLE_ID ; albo adres TCP, np. "tcp://192.168.30.50:6638" (wtedy ZIGBEE_DONGLE_ID jest ignorowane)
+# Network Zigbee coordinator (LAN/PoE): empty "" = USB dongle from ZIGBEE_DONGLE_ID, or a TCP address like "tcp://192.168.30.50:6638"
+ZIGBEE_PORT=""
 # Broker MQTT dla Zigbee2MQTT / MQTT broker for Zigbee2MQTT:
 #   puste ""  = skrypt uruchomi własny Mosquitto na tym hoście (mqtt://localhost:1883)
 #   empty ""  = the script starts its own Mosquitto on this host (mqtt://localhost:1883)
@@ -19,7 +23,7 @@ MQTT_PASSWORD=""    # opcjonalnie / optional
 
 TZ="Europe/Warsaw"
 
-if [ ! -e /dev/serial/by-id/$ZIGBEE_DONGLE_ID ]; then
+if [ -z "$ZIGBEE_PORT" ] && [ ! -e /dev/serial/by-id/$ZIGBEE_DONGLE_ID ]; then
   echo "!!! Nie ma /dev/serial/by-id/$ZIGBEE_DONGLE_ID - ustaw ZIGBEE_DONGLE_ID. Dostępne / available:"
   ls -l /dev/serial/by-id/
   exit 1
@@ -62,6 +66,13 @@ fi
 
 # Zigbee2MQTT
 sudo mkdir -p /var/docker/z2m
+# USB albo TCP / USB or TCP
+if [ -z "$ZIGBEE_PORT" ]; then
+  Z2M_DEVICE="--device=/dev/serial/by-id/$ZIGBEE_DONGLE_ID:/dev/ttyACM0"
+  ZIGBEE_PORT="/dev/ttyACM0"
+else
+  Z2M_DEVICE=""
+fi
 if [ ! -f /var/docker/z2m/configuration.yaml ]; then
 sudo tee /var/docker/z2m/configuration.yaml > /dev/null <<EOF
 version: 5
@@ -74,7 +85,7 @@ mqtt:
   base_topic: zigbee2mqtt
   server: $MQTT_SERVER
 serial:
-  port: /dev/ttyACM0
+  port: $ZIGBEE_PORT
   adapter: $ZIGBEE_ADAPTER
 advanced:
   channel: 11
@@ -89,11 +100,11 @@ docker run -d \
 --name=zigbee2mqtt \
 --restart=always \
 --net=host \
---device=/dev/serial/by-id/$ZIGBEE_DONGLE_ID:/dev/ttyACM0 \
+$Z2M_DEVICE \
 -v /var/docker/z2m:/app/data \
 -v /run/udev:/run/udev:ro \
 -e TZ=$TZ \
--e ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyACM0 \
+-e ZIGBEE2MQTT_CONFIG_SERIAL_PORT=$ZIGBEE_PORT \
 -e ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER=$ZIGBEE_ADAPTER \
 -e ZIGBEE2MQTT_CONFIG_MQTT_SERVER=$MQTT_SERVER \
 ${MQTT_USER:+-e ZIGBEE2MQTT_CONFIG_MQTT_USER=$MQTT_USER} \

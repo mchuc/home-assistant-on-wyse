@@ -1,3 +1,8 @@
+>>> NOWA KONFIGURACJA / NEW SETUP (2026-11): SMLIGHT SLZB-06Mg26U (Zigbee po LAN/PoE) + Aeotec Z-Stick (Z-Wave JS UI)
+>>> -> katalog / folder: SLZB-06Mg26U/  (README.md w środku / inside)
+>>> Poniżej stara konfiguracja (start.sh / z2m.sh) dla kluczy USB Sonoff / ConBee.
+>>> Below is the old setup (start.sh / z2m.sh) for Sonoff / ConBee USB dongles.
+
 *** EN (język polski poniżej)
 To start the application, is to log into the console using SSH
 (tested with Ubuntu Server 20.04 LTS / on 2022-08-20)

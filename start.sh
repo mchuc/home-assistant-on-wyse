@@ -26,6 +26,10 @@ ZIGBEE_STACK="z2m"
 #   ember  = Sonoff Dongle-E (EFR32MG21), SkyConnect
 #   deconz = ConBee/RaspBee,  zigate = ZiGate,  zboss = nRF52840
 ZIGBEE_ADAPTER="zstack"
+# Koordynator Zigbee po sieci (LAN/PoE, np. SMLIGHT SLZB-06 / SLZB-06Mg24):
+#   puste "" = klucz USB wg ZIGBEE_DONGLE_ID ; albo adres TCP, np. "tcp://192.168.30.50:6638" (wtedy ZIGBEE_DONGLE_ID jest ignorowane)
+# Network Zigbee coordinator (LAN/PoE): empty "" = USB dongle from ZIGBEE_DONGLE_ID, or a TCP address like "tcp://192.168.30.50:6638"
+ZIGBEE_PORT=""
 # Broker MQTT dla Zigbee2MQTT / MQTT broker for Zigbee2MQTT:
 #   puste ""  = skrypt uruchomi własny Mosquitto na tym hoście (mqtt://localhost:1883)
 #   empty ""  = the script starts its own Mosquitto on this host (mqtt://localhost:1883)
@@ -140,6 +144,13 @@ fi
 # Since 2.0 Z2M does NOT auto-discover the adapter - serial.port and serial.adapter are required.
 # Konfiguracja startowa tworzona tylko gdy jej nie ma; port/adapter/mqtt dodatkowo
 # wymuszane zmiennymi ZIGBEE2MQTT_CONFIG_* (działają też na starym configuration.yaml).
+# USB albo TCP / USB or TCP
+if [ -z "$ZIGBEE_PORT" ]; then
+  Z2M_DEVICE="--device=/dev/serial/by-id/$ZIGBEE_DONGLE_ID:/dev/ttyACM0"
+  ZIGBEE_PORT="/dev/ttyACM0"
+else
+  Z2M_DEVICE=""
+fi
 if [ ! -f /var/docker/z2m/configuration.yaml ]; then
 sudo tee /var/docker/z2m/configuration.yaml > /dev/null <<EOF
 version: 5
@@ -152,7 +163,7 @@ mqtt:
   base_topic: zigbee2mqtt
   server: $MQTT_SERVER
 serial:
-  port: /dev/ttyACM0
+  port: $ZIGBEE_PORT
   adapter: $ZIGBEE_ADAPTER
 advanced:
   channel: 11
@@ -167,11 +178,11 @@ sudo docker run -d \
 --name=zigbee2mqtt \
 --restart=always \
 --net=host \
---device=/dev/serial/by-id/$ZIGBEE_DONGLE_ID:/dev/ttyACM0 \
+$Z2M_DEVICE \
 -v /var/docker/z2m:/app/data \
 -v /run/udev:/run/udev:ro \
 -e TZ=$TZ \
--e ZIGBEE2MQTT_CONFIG_SERIAL_PORT=/dev/ttyACM0 \
+-e ZIGBEE2MQTT_CONFIG_SERIAL_PORT=$ZIGBEE_PORT \
 -e ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER=$ZIGBEE_ADAPTER \
 -e ZIGBEE2MQTT_CONFIG_MQTT_SERVER=$MQTT_SERVER \
 ${MQTT_USER:+-e ZIGBEE2MQTT_CONFIG_MQTT_USER=$MQTT_USER} \
